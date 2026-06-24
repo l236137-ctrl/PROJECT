@@ -1,16 +1,11 @@
 import os
 import uuid
 import chromadb
-from chromadb.utils import embedding_functions
 
 # ── ChromaDB Setup ───────────────────────────────────
-CHROMA_PATH = "./chroma_db"   # local folder, Railway will persist this
+CHROMA_PATH = "./chroma_db"
 
 client = chromadb.PersistentClient(path=CHROMA_PATH)
-
-embedding_fn = embedding_functions.SentenceTransformerEmbeddingFunction(
-    model_name="all-MiniLM-L6-v2"   # small, fast, free model
-)
 
 
 # ── Extract Text from Files ──────────────────────────
@@ -48,10 +43,12 @@ def chunk_text(text: str, chunk_size: int = 500, overlap: int = 50):
 # ── Store Document in ChromaDB ───────────────────────
 def store_document(text: str, collection_name: str):
     chunks = chunk_text(text)
+
+    # Use default embedding (no torch needed)
     collection = client.get_or_create_collection(
-        name=collection_name,
-        embedding_function=embedding_fn
+        name=collection_name
     )
+
     ids = [str(uuid.uuid4()) for _ in chunks]
     collection.add(documents=chunks, ids=ids)
     return len(chunks)
@@ -59,12 +56,9 @@ def store_document(text: str, collection_name: str):
 
 # ── Search ChromaDB for Relevant Chunks ─────────────
 def search_document(query: str, collection_name: str, top_k: int = 4):
-    collection = client.get_collection(
-        name=collection_name,
-        embedding_function=embedding_fn
-    )
+    collection = client.get_collection(name=collection_name)
     results = collection.query(query_texts=[query], n_results=top_k)
-    return results["documents"][0]   # list of relevant chunks
+    return results["documents"][0]
 
 
 # ── Delete Document from ChromaDB ───────────────────
