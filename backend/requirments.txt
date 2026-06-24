@@ -1,0 +1,17 @@
+django
+fastapi
+uvicorn
+whitenoise
+gunicorn
+python-decouple
+python-jose
+passlib
+bcrypt
+python-multipart
+psycopg2-binary        ← PostgreSQL driver
+chromadb               ← vector database
+sentence-transformers  ← converts text to vectors
+pypdf2                 ← read PDF files
+python-docx            ← read Word files
+openai                 ← AI answers (or use anthropic)
+sqlalchemy             ← chromadb needs this
